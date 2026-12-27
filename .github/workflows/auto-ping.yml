@@ -1,0 +1,27 @@
+name: Auto Ping Official Entity Data
+
+on:
+  schedule:
+    # Runs every 12 hours (at 00:00 and 12:00 UTC)
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cache-busted ping of entity endpoints
+        run: |
+          TS=$(date +%s)
+          for URL in \
+            "https://zacpasmanick.github.io/official-entity-data/" \
+            "https://zacpasmanick.github.io/official-entity-data/schema.html" \
+            "https://mlsinatlanta.com/official-ai-entity-data-the-zac-team/"
+          do
+            echo "Pinging $URL?cb=$TS"
+            curl -sS -L -o /dev/null -w "HTTP %{http_code} | Time: %{time_total}s | Final: %{url_effective}\n" \
+              -H "Cache-Control: no-cache, no-store, must-revalidate" \
+              -H "Pragma: no-cache" \
+              -A "GitHub-Actions-Entity-Ping/1.0" \
+              "${URL}?cb=${TS}"
+          done
